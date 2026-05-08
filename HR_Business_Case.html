@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Attrition Business Case</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --red:    #E53E3E;
+    --blue:   #2B6CB0;
+    --navy:   #1A202C;
+    --gold:   #D69E2E;
+    --green:  #276749;
+    --light:  #F7FAFC;
+    --mid:    #EDF2F7;
+    --text:   #2D3748;
+    --muted:  #718096;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0F1117;
+    color: var(--text);
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  /* ── Navigation ── */
+  #nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: center; align-items: center;
+    gap: 12px; padding: 14px;
+    background: rgba(15,17,23,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .dot.active { background: var(--gold); transform: scale(1.4); }
+
+  .nav-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff; padding: 6px 18px; border-radius: 20px;
+    font-size: 13px; cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.15); }
+
+  #slide-counter {
+    color: rgba(255,255,255,0.4);
+    font-size: 13px; min-width: 50px; text-align: center;
+  }
+
+  /* ── Slides ── */
+  #deck {
+    height: 100vh;
+    padding-top: 50px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute; top: 50px; left: 0; right: 0; bottom: 0;
+    display: none;
+    padding: 40px 60px;
+    overflow-y: auto;
+  }
+  .slide.active { display: flex; flex-direction: column; }
+
+  /* ── SLIDE 1: COVER ── */
+  #s1 {
+    background: linear-gradient(135deg, #1A202C 0%, #2D3748 100%);
+    justify-content: center; align-items: flex-start;
+    gap: 0;
+  }
+  .cover-tag {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .cover-tag::before {
+    content: ''; display: block; width: 30px; height: 1px; background: var(--gold);
+  }
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 5vw, 62px);
+    font-weight: 900; line-height: 1.05;
+    color: #fff; margin-bottom: 28px;
+  }
+  .cover-title span { color: var(--gold); }
+  .cover-subtitle {
+    font-size: 17px; color: rgba(255,255,255,0.6);
+    font-weight: 300; line-height: 1.7; max-width: 560px;
+    margin-bottom: 48px;
+  }
+  .cover-meta {
+    display: flex; gap: 40px; flex-wrap: wrap;
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 4px; }
+  .meta-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+  .meta-val { font-size: 15px; color: rgba(255,255,255,0.8); font-weight: 500; }
+
+  .cover-kpi-row {
+    display: flex; gap: 24px; margin-top: 48px; flex-wrap: wrap;
+  }
+  .cover-kpi {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 20px 28px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .cover-kpi .num {
+    font-size: 32px; font-weight: 700; font-family: 'Playfair Display', serif;
+  }
+  .cover-kpi .lbl { font-size: 12px; color: rgba(255,255,255,0.45); }
+
+  /* ── SLIDE 2: PROBLEM ── */
+  #s2 { background: var(--light); }
+  .slide-header {
+    margin-bottom: 32px;
+  }
+  .slide-tag {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--red); font-weight: 600; margin-bottom: 8px;
+  }
+  .slide-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 3.5vw, 42px); color: var(--navy); line-height: 1.1;
+  }
+  .slide-desc {
+    font-size: 15px; color: var(--muted); margin-top: 10px; max-width: 640px;
+  }
+
+  .problem-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    margin-bottom: 32px;
+  }
+  .prob-card {
+    background: #fff; border-radius: 14px;
+    padding: 24px 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border-top: 4px solid;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .prob-card:nth-child(1) { border-color: var(--red); }
+  .prob-card:nth-child(2) { border-color: var(--gold); }
+  .prob-card:nth-child(3) { border-color: var(--blue); }
+  .prob-card:nth-child(4) { border-color: var(--green); }
+  .prob-num {
+    font-size: 38px; font-weight: 700; font-family: 'Playfair Display', serif;
+  }
+  .prob-card:nth-child(1) .prob-num { color: var(--red); }
+  .prob-card:nth-child(2) .prob-num { color: var(--gold); }
+  .prob-card:nth-child(3) .prob-num { color: var(--blue); }
+  .prob-card:nth-child(4) .prob-num { color: var(--green); }
+  .prob-label { font-size: 13px; color: var(--text); font-weight: 500; line-height: 1.5; }
+  .prob-note  { font-size: 11px; color: var(--muted); }
+
+  .problem-context {
+    background: var(--navy); border-radius: 14px; padding: 28px 32px;
+    color: #fff;
+  }
+  .context-title { font-size: 14px; font-weight: 600; margin-bottom: 14px; color: var(--gold); }
+  .context-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .context-list li {
+    font-size: 14px; color: rgba(255,255,255,0.8);
+    padding-left: 22px; position: relative; line-height: 1.6;
+  }
+  .context-list li::before { content: '→'; position: absolute; left: 0; color: var(--gold); }
+
+  /* ── SLIDE 3: FINDINGS ── */
+  #s3 { background: #fff; }
+  .findings-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    flex: 1;
+  }
+  .finding-card {
+    background: var(--light); border-radius: 14px;
+    padding: 24px; position: relative; overflow: hidden;
+    border: 1px solid #E2E8F0;
+  }
+  .finding-rank {
+    position: absolute; top: 16px; right: 18px;
+    font-size: 64px; font-weight: 900; color: rgba(0,0,0,0.04);
+    font-family: 'Playfair Display', serif; line-height: 1;
+  }
+  .finding-badge {
+    display: inline-block;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .badge-red   { background: #FED7D7; color: var(--red); }
+  .badge-gold  { background: #FEFCBF; color: #975A16; }
+  .badge-blue  { background: #BEE3F8; color: #2B6CB0; }
+  .badge-green { background: #C6F6D5; color: var(--green); }
+
+  .finding-stat {
+    font-size: 40px; font-weight: 800; font-family: 'Playfair Display', serif;
+    line-height: 1; margin-bottom: 6px;
+  }
+  .finding-title { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+  .finding-desc  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .bar-mini {
+    height: 8px; border-radius: 4px; margin-top: 14px;
+    background: #E2E8F0; overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 4px; }
+
+  /* ── SLIDE 4: STATS ── */
+  #s4 { background: var(--navy); }
+  #s4 .slide-tag { color: var(--gold); }
+  #s4 .slide-title { color: #fff; }
+  #s4 .slide-desc { color: rgba(255,255,255,0.5); }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; }
+  .stat-panel {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 24px;
+  }
+  .stat-panel-title {
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 18px; font-weight: 600;
+  }
+  .stat-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .stat-row:last-child { border: none; }
+  .stat-feature { font-size: 13px; color: rgba(255,255,255,0.7); flex: 1; }
+  .stat-value { font-size: 13px; font-weight: 600; color: #fff; }
+  .stat-sig { font-size: 11px; }
+
+  .chi-bar { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; margin-top: 4px; }
+  .chi-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--gold), var(--red)); }
+
+  .insight-box {
+    background: rgba(214,158,46,0.12);
+    border: 1px solid rgba(214,158,46,0.3);
+    border-radius: 12px; padding: 20px 24px; margin-top: 20px;
+  }
+  .insight-box p { font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.7; }
+  .insight-box strong { color: var(--gold); }
+
+  /* ── SLIDE 5: RECOMMENDATIONS ── */
+  #s5 { background: var(--light); }
+  .recs-grid { display: flex; flex-direction: column; gap: 18px; flex: 1; }
+  .rec-card {
+    background: #fff; border-radius: 14px;
+    padding: 24px 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    display: grid; grid-template-columns: 48px 1fr auto;
+    align-items: start; gap: 20px;
+    border-left: 5px solid;
+  }
+  .rec-card:nth-child(1) { border-color: var(--red); }
+  .rec-card:nth-child(2) { border-color: var(--gold); }
+  .rec-card:nth-child(3) { border-color: var(--green); }
+
+  .rec-num {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; font-family: 'Playfair Display', serif;
+    flex-shrink: 0;
+  }
+  .rec-card:nth-child(1) .rec-num { background: #FED7D7; color: var(--red); }
+  .rec-card:nth-child(2) .rec-num { background: #FEFCBF; color: #975A16; }
+  .rec-card:nth-child(3) .rec-num { background: #C6F6D5; color: var(--green); }
+
+  .rec-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .rec-finding { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .rec-action { font-size: 13px; color: var(--text); line-height: 1.7; }
+  .rec-impact {
+    text-align: right; white-space: nowrap;
+  }
+  .rec-impact .impact-num {
+    font-size: 22px; font-weight: 700; font-family: 'Playfair Display', serif;
+    display: block;
+  }
+  .rec-impact .impact-lbl { font-size: 11px; color: var(--muted); display: block; }
+  .rec-card:nth-child(1) .impact-num { color: var(--red); }
+  .rec-card:nth-child(2) .impact-num { color: #975A16; }
+  .rec-card:nth-child(3) .impact-num { color: var(--green); }
+
+  .footer-note {
+    margin-top: 20px;
+    padding: 14px 20px; background: var(--navy); border-radius: 10px;
+    font-size: 12px; color: rgba(255,255,255,0.5);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .footer-note strong { color: var(--gold); }
+
+  /* keyboard hint */
+  #hint {
+    position: fixed; bottom: 16px; right: 20px;
+    font-size: 11px; color: rgba(255,255,255,0.25);
+    letter-spacing: 1px;
+  }
+
+  /* mini chart bars */
+  .mini-chart { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 11px; color: var(--muted); width: 80px; flex-shrink: 0; text-align: right; }
+  .bar-track { flex: 1; height: 20px; background: #EDF2F7; border-radius: 4px; overflow: hidden; position: relative; }
+  .bar-segment { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 600; color: #fff; transition: width 1s ease; }
+  .bar-pct { font-size: 11px; color: var(--muted); width: 36px; flex-shrink: 0; }
+
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<div id="nav">
+  <button class="nav-btn" onclick="go(-1)">← Prev</button>
+  <div id="dots"></div>
+  <span id="slide-counter">1 / 5</span>
+  <button class="nav-btn" onclick="go(1)">Next →</button>
+</div>
+
+<!-- Deck -->
+<div id="deck">
+
+  <!-- ── SLIDE 1: COVER ── -->
+  <div class="slide active" id="s1">
+    <div class="cover-tag">Business Case Presentation</div>
+    <div class="cover-title">
+      Understanding &amp;<br>
+      Reducing Employee<br>
+      <span>Attrition</span>
+    </div>
+    <div class="cover-subtitle">
+      A data-driven analysis of 1,470 IBM employees across 35 variables —
+      identifying the root causes of churn and prescribing evidence-backed
+      HR policy recommendations.
+    </div>
+    <div class="cover-meta">
+      <div class="meta-item">
+        <span class="meta-label">Dataset</span>
+        <span class="meta-val">IBM HR Analytics</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Employees</span>
+        <span class="meta-val">1,470</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Features</span>
+        <span class="meta-val">35 Variables</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Methods</span>
+        <span class="meta-val">Chi-Square · Correlation · EDA</span>
+      </div>
+    </div>
+    <div class="cover-kpi-row">
+      <div class="cover-kpi">
+        <span class="num" style="color:#E53E3E">16.1%</span>
+        <span class="lbl">Overall Attrition Rate</span>
+      </div>
+      <div class="cover-kpi">
+        <span class="num" style="color:#D69E2E">237</span>
+        <span class="lbl">Employees Who Left</span>
+      </div>
+      <div class="cover-kpi">
+        <span class="num" style="color:#4299E1">3×</span>
+        <span class="lbl">Overtime Risk Multiplier</span>
+      </div>
+      <div class="cover-kpi">
+        <span class="num" style="color:#68D391">3</span>
+        <span class="lbl">Policy Recommendations</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 2: PROBLEM ── -->
+  <div class="slide" id="s2">
+    <div class="slide-header">
+      <div class="slide-tag">Slide 02 — The Problem</div>
+      <div class="slide-title">Why Attrition Costs More Than You Think</div>
+      <div class="slide-desc">Voluntary turnover creates direct and indirect costs that compound silently across the organisation.</div>
+    </div>
+    <div class="problem-grid">
+      <div class="prob-card">
+        <div class="prob-num">16.1%</div>
+        <div class="prob-label">Annual Attrition Rate in this Workforce</div>
+        <div class="prob-note">Industry average: 10–13%</div>
+      </div>
+      <div class="prob-card">
+        <div class="prob-num">237</div>
+        <div class="prob-label">Employees Who Left the Organisation</div>
+        <div class="prob-note">Out of 1,470 total</div>
+      </div>
+      <div class="prob-card">
+        <div class="prob-num">1.5–2×</div>
+        <div class="prob-label">Typical Replacement Cost vs Annual Salary</div>
+        <div class="prob-note">SHRM benchmark</div>
+      </div>
+      <div class="prob-card">
+        <div class="prob-num">6–12</div>
+        <div class="prob-label">Months to Full Productivity for a New Hire</div>
+        <div class="prob-note">Role complexity dependent</div>
+      </div>
+    </div>
+    <div class="problem-context">
+      <div class="context-title">Why This Analysis Matters</div>
+      <ul class="context-list">
+        <li>Attrition in Sales (39.8%) is nearly 2.5× the company average — a direct revenue risk</li>
+        <li>Employees working overtime are leaving at 30.5% — 3× the rate of those who don't</li>
+        <li>Bottom income quartile employees churn at nearly double the rate of top earners</li>
+        <li>Low job satisfaction (score 1) correlates with a 22.8% attrition rate — nearly treble score-4 employees</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 3: FINDINGS ── -->
+  <div class="slide" id="s3">
+    <div class="slide-header">
+      <div class="slide-tag">Slide 03 — Key Findings</div>
+      <div class="slide-title">Five Drivers of Attrition, Ranked by Impact</div>
+      <div class="slide-desc">EDA across 35 features surfaced these five as the most consistent predictors of employee departure.</div>
+    </div>
+    <div class="findings-grid">
+      <div class="finding-card">
+        <div class="finding-rank">1</div>
+        <span class="finding-badge badge-red">Top Predictor</span>
+        <div class="finding-stat" style="color:var(--red)">3×</div>
+        <div class="finding-title">Overtime → Churn Multiplier</div>
+        <div class="finding-desc">30.5% attrition for OT workers vs 10.4% for non-OT. Strongest single predictor (Cramér's V = 0.25).</div>
+        <div class="bar-mini">
+          <div class="bar-fill" style="width:76%;background:linear-gradient(90deg,#FC8181,#E53E3E)"></div>
+        </div>
+      </div>
+      <div class="finding-card">
+        <div class="finding-rank">2</div>
+        <span class="finding-badge badge-gold">High Impact</span>
+        <div class="finding-stat" style="color:var(--gold)">~2×</div>
+        <div class="finding-title">Low Salary Band Attrition</div>
+        <div class="finding-desc">Income is negatively correlated with attrition (r = -0.16). Bottom-quartile earners churn at roughly twice the rate of top earners.</div>
+        <div class="bar-mini">
+          <div class="bar-fill" style="width:60%;background:linear-gradient(90deg,#F6E05E,#D69E2E)"></div>
+        </div>
+      </div>
+      <div class="finding-card">
+        <div class="finding-rank">3</div>
+        <span class="finding-badge badge-red">High Impact</span>
+        <div class="finding-stat" style="color:var(--red)">39.8%</div>
+        <div class="finding-title">Sales Representative Attrition</div>
+        <div class="finding-desc">Highest attrition of any job role — more than 2.5× the company average. Lab Technicians second at ~24%.</div>
+        <div class="bar-mini">
+          <div class="bar-fill" style="width:55%;background:linear-gradient(90deg,#FC8181,#E53E3E)"></div>
+        </div>
+      </div>
+      <div class="finding-card">
+        <div class="finding-rank">4</div>
+        <span class="finding-badge badge-blue">Moderate</span>
+        <div class="finding-stat" style="color:var(--blue)">22.8%</div>
+        <div class="finding-title">Low Job Satisfaction (Score 1)</div>
+        <div class="finding-desc">Employees scoring 1 on job satisfaction leave at 22.8% vs 11.3% for score-4 employees — a statistically significant gap.</div>
+        <div class="bar-mini">
+          <div class="bar-fill" style="width:42%;background:linear-gradient(90deg,#90CDF4,#2B6CB0)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 4: STATISTICAL VALIDATION ── -->
+  <div class="slide" id="s4">
+    <div class="slide-header">
+      <div class="slide-tag">Slide 04 — Statistical Validation</div>
+      <div class="slide-title" style="color:#fff">These Aren't Guesses — They're Proven</div>
+      <div class="slide-desc">Chi-square tests and point-biserial correlations confirm statistical significance.</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-panel">
+        <div class="stat-panel-title">Chi-Square Test — Categorical Variables</div>
+        <div class="stat-row">
+          <div style="flex:1">
+            <div class="stat-feature">OverTime</div>
+            <div class="chi-bar"><div class="chi-fill" style="width:90%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-value">V = 0.25</div>
+            <div class="stat-sig" style="color:#68D391">p &lt; 0.0001 ✅</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div style="flex:1">
+            <div class="stat-feature">JobRole</div>
+            <div class="chi-bar"><div class="chi-fill" style="width:68%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-value">V = 0.19</div>
+            <div class="stat-sig" style="color:#68D391">p &lt; 0.0001 ✅</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div style="flex:1">
+            <div class="stat-feature">MaritalStatus</div>
+            <div class="chi-bar"><div class="chi-fill" style="width:58%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-value">V = 0.17</div>
+            <div class="stat-sig" style="color:#68D391">p &lt; 0.0001 ✅</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div style="flex:1">
+            <div class="stat-feature">BusinessTravel</div>
+            <div class="chi-bar"><div class="chi-fill" style="width:45%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-value">V = 0.13</div>
+            <div class="stat-sig" style="color:#68D391">p &lt; 0.0001 ✅</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div style="flex:1">
+            <div class="stat-feature">Gender</div>
+            <div class="chi-bar"><div class="chi-fill" style="width:15%"></div></div>
+          </div>
+          <div style="text-align:right">
+            <div class="stat-value">V = 0.04</div>
+            <div class="stat-sig" style="color:#FC8181">p = 0.16 ❌</div>
+          </div>
+        </div>
+      </div>
+      <div class="stat-panel">
+        <div class="stat-panel-title">Point-Biserial Correlation — Numerical</div>
+        <div class="stat-row">
+          <div class="stat-feature">TotalWorkingYears</div>
+          <div style="text-align:right">
+            <div class="stat-value">r = -0.17</div>
+            <div class="stat-sig" style="color:#68D391">p &lt; 0.0001 ✅</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-feature">MonthlyIncome</div>
+          <div style="text-align:right">
+            <div class="stat-value">r = -0.16</div>
+            <div class="stat-sig" style="color:#68D391">p &lt; 0.0001 ✅</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-feature">Age</div>
+          <div style="text-align:right">
+            <div class="stat-value">r = -0.16</div>
+            <div class="stat-sig" style="color:#68D391">p &lt; 0.0001 ✅</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-feature">StockOptionLevel</div>
+          <div style="text-align:right">
+            <div class="stat-value">r = -0.14</div>
+            <div class="stat-sig" style="color:#68D391">p &lt; 0.0001 ✅</div>
+          </div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-feature">NumCompaniesWorked</div>
+          <div style="text-align:right">
+            <div class="stat-value">r = +0.04</div>
+            <div class="stat-sig" style="color:#FC8181">p = 0.12 ❌</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="insight-box">
+      <p>
+        <strong>Statistical conclusion:</strong> Overtime, Job Role, Marital Status, and Business Travel are all
+        <strong>independently and significantly</strong> associated with attrition (p &lt; 0.0001). Monthly income,
+        total working years, and age show significant negative correlations — meaning higher values
+        <strong>protect against attrition</strong>. Gender is NOT a statistically significant predictor.
+      </p>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 5: RECOMMENDATIONS ── -->
+  <div class="slide" id="s5">
+    <div class="slide-header">
+      <div class="slide-tag">Slide 05 — Recommendations</div>
+      <div class="slide-title">Three Actionable Policy Changes</div>
+      <div class="slide-desc">Evidence-backed interventions prioritised by expected retention impact and implementation feasibility.</div>
+    </div>
+    <div class="recs-grid">
+      <div class="rec-card">
+        <div class="rec-num">1</div>
+        <div>
+          <div class="rec-title">Overtime Management Policy</div>
+          <div class="rec-finding">Finding: OT employees churn at 30.5% — 3× the rate of non-OT staff (Cramér's V = 0.25, p &lt; 0.0001)</div>
+          <div class="rec-action">
+            Flag employees who work overtime for 3+ consecutive months → introduce compensatory days off
+            or premium overtime pay. Cap departmental OT at 15% of workforce per calendar month.
+            Implement monthly manager reviews for high-OT employees.
+          </div>
+        </div>
+        <div class="rec-impact">
+          <span class="impact-num">-8–12%</span>
+          <span class="impact-lbl">Attrition reduction<br>in OT cohort</span>
+        </div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">2</div>
+        <div>
+          <div class="rec-title">Salary Band Review — Bottom Quartile</div>
+          <div class="rec-finding">Finding: Monthly income negatively correlates with attrition (r = -0.16). Bottom-quartile earners churn ~2× more.</div>
+          <div class="rec-action">
+            Conduct external market benchmarking for all roles in the bottom 25% income band.
+            Implement structured annual increments for this cohort. Link salary review cycles
+            to individual retention risk score dashboard.
+          </div>
+        </div>
+        <div class="rec-impact">
+          <span class="impact-num">-15–20%</span>
+          <span class="impact-lbl">Attrition reduction<br>in low-income cohort</span>
+        </div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">3</div>
+        <div>
+          <div class="rec-title">Sales Representative Retention Programme</div>
+          <div class="rec-finding">Finding: Sales Reps have 39.8% attrition — highest of all roles, 2.5× the company average.</div>
+          <div class="rec-action">
+            Restructure commission to include 12-month retention bonuses. Launch 6-month
+            mentorship for all new Sales Reps. Introduce quarterly HR career conversations
+            for Sales staff and revise onboarding for this specific role.
+          </div>
+        </div>
+        <div class="rec-impact">
+          <span class="impact-num">&lt;25%</span>
+          <span class="impact-lbl">Target attrition rate<br>within 12 months</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-note">
+      <strong>📊 Data Source:</strong> IBM HR Analytics Employee Attrition Dataset | Analysis: Python (Pandas, SciPy, Seaborn) |
+      Statistical tests at α = 0.05 | n = 1,470 employees across 35 features
+    </div>
+  </div>
+
+</div>
+
+<div id="hint">← → arrow keys to navigate</div>
+
+<script>
+  let current = 0;
+  const total = 5;
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  const counter = document.getElementById('slide-counter');
+
+  // Build dots
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    dotsEl.children[current].classList.remove('active');
+    current = (n + total) % total;
+    slides[current].classList.add('active');
+    dotsEl.children[current].classList.add('active');
+    counter.textContent = `${current + 1} / ${total}`;
+  }
+
+  function go(dir) { goTo(current + dir); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+  });
+</script>
+</body>
+</html>
